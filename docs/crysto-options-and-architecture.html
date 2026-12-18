@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crysto: architecture and engine options</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #eb6c36;
+      --rule:          rgba(45,49,66,0.12);
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); padding: 3rem 2rem; line-height: 1.5; }
+    .frame { max-width: 1100px; margin: 0 auto; }
+    .diagram-container { width: 100%; overflow-x: auto; margin: 1rem 0; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: 2.2rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1rem; }
+    h2 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 400; letter-spacing: -0.01em; line-height: 1.2; margin-bottom: 0.6rem; }
+    section { margin-top: 2.5rem; }
+    p { font-size: 0.92rem; color: var(--color-ink); margin-bottom: 0.6rem; max-width: 78ch; }
+    p.lead { font-size: 1.02rem; }
+    ol, ul { font-size: 0.9rem; padding-left: 1.3rem; margin-bottom: 0.6rem; max-width: 80ch; }
+    li { margin-bottom: 0.3rem; }
+    .card { background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
+    .answer { border-left: 3px solid var(--color-accent); }
+    .grid2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--rule); font-size: 0.8rem; margin: 0.8rem 0; }
+    th, td { text-align: left; vertical-align: top; padding: 7px 9px; border-bottom: 1px solid var(--rule); border-right: 1px solid var(--rule); }
+    th { font-weight: 600; background: #ececec; }
+    td.n, th.n { text-align: center; font-family: var(--font-mono); }
+    .s5 { background: rgba(45,49,66,0.22); } .s4 { background: rgba(45,49,66,0.16); } .s3 { background: rgba(45,49,66,0.10); }
+    .s2 { background: rgba(45,49,66,0.05); } .s1 { background: #fff; } .sq { color: #7a8399; }
+    td.tot { font-weight: 600; }
+    .best { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+    .small { font-size: 0.78rem; color: var(--color-muted); }
+    dl { font-size: 0.86rem; display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; }
+    dt { font-weight: 600; } dd { color: var(--color-muted); }
+    svg { width: 100%; min-width: 1000px; display: block; }
+    @page { size: A4 landscape; margin: 10mm; }
+    @media print {
+      body { padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+      section { break-before: page; margin-top: 0; }
+      table, .card, tr { break-inside: avoid; }
+      table { font-size: 0.72rem; } th, td { padding: 5px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Crysto · Engine options · Draft, 16 Dec 2026</p>
+    <h1>How Crysto cleans a call, and which engine does the cleaning</h1>
+
+    <div class="card answer">
+      <p class="lead"><b>Inworld Voice Isolator and ElevenLabs Voice Isolator are two different products that do the same job.</b> Only one of them cleans any given call.</p>
+      <p>The part that removes the noise is called the <b>engine</b>. Several companies make one. We do not yet know which engine removes other agents' voices best on our recordings, so Crysto is designed with a plug-in slot: any engine can be fitted, and we can switch later without rebuilding anything. Both names appear in the diagrams because both are candidates for that one slot.</p>
+    </div>
+
+    <div class="grid2" style="margin-top:14px">
+      <div class="card">
+        <p><b>What Crysto does</b></p>
+        <p>Takes a call recording that is already saved, removes the background noise (mostly other call-center agents talking), and gives back a clean copy. It does not work on live calls.</p>
+      </div>
+      <div class="card">
+        <p><b>What is decided and what is not</b></p>
+        <p>Decided on the 16 Dec call: Crysto runs on its own server, and Vericon is the screen people use. Not decided: which engine is the default. The test on 30 real calls decides that.</p>
+      </div>
+    </div>
+
+    <section>
+      <p class="eyebrow">Diagram 1 · The whole system</p>
+      <h2>Vericon is the screen. The Crysto server does the heavy work.</h2>
+
+      <div class="diagram-container">
+        <svg viewBox="0 152 1000 444" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="crysto-system-title crysto-system-desc">
+          <title id="crysto-system-title">Crysto system architecture</title>
+          <desc id="crysto-system-desc">A Vericon user asks Vericon to clean a call; Vericon calls the Crysto API on a separate server, where a queue and worker clean the audio with either a self-hosted engine or ElevenLabs and store the result.</desc>
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+            <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+            <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+          </defs>
+          <rect x="0" y="152" width="1000" height="444" fill="#f5f5f5"/>
+
+          <rect x="176" y="168" width="180" height="248" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+          <rect x="188" y="172" width="136" height="12" rx="2" fill="#f5f5f5"/>
+          <text x="256" y="181" fill="rgba(45,49,66,0.55)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">VERICON SERVER · EXISTING</text>
+
+          <rect x="404" y="168" width="416" height="360" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+          <rect x="416" y="172" width="136" height="12" rx="2" fill="#f5f5f5"/>
+          <text x="484" y="181" fill="rgba(45,49,66,0.55)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">CRYSTO SERVER · NEW · GPU</text>
+
+          <line x1="144" y1="228" x2="192" y2="228" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <line x1="340" y1="228" x2="420" y2="228" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+          <line x1="240" y1="256" x2="240" y2="344" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <path d="M 464,256 V 292 Q 464,300 456,300 H 300 Q 292,300 292,308 V 344" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <line x1="508" y1="256" x2="508" y2="344" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <line x1="552" y1="372" x2="624" y2="372" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <line x1="714" y1="344" x2="714" y2="256" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+          <line x1="804" y1="372" x2="868" y2="372" stroke="#2e5aa8" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-link)"/>
+          <line x1="714" y1="400" x2="714" y2="456" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+          <rect x="150" y="208" width="36" height="12" rx="2" fill="#f5f5f5"/>
+          <text x="168" y="217" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">HTTPS</text>
+          <rect x="356" y="208" width="48" height="12" rx="2" fill="#f5f5f5"/>
+          <text x="380" y="217" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">REST API</text>
+          <rect x="360" y="280" width="40" height="12" rx="2" fill="#f5f5f5"/>
+          <text x="380" y="289" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">STATUS</text>
+          <rect x="516" y="294" width="48" height="12" rx="2" fill="#f5f5f5"/>
+          <text x="540" y="303" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ENQUEUE</text>
+          <rect x="572" y="352" width="32" height="12" rx="2" fill="#f5f5f5"/>
+          <text x="588" y="361" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">JOB</text>
+          <rect x="722" y="294" width="56" height="12" rx="2" fill="#f5f5f5"/>
+          <text x="750" y="303" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">OPTION A</text>
+          <rect x="808" y="352" width="56" height="12" rx="2" fill="#f5f5f5"/>
+          <text x="836" y="361" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">OPTION B</text>
+          <rect x="722" y="422" width="64" height="12" rx="2" fill="#f5f5f5"/>
+          <text x="754" y="431" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CLEAN FILE</text>
+
+          <rect x="32" y="200" width="112" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="32" y="200" width="112" height="56" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+          <rect x="40" y="206" width="28" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.40)" stroke-width="0.8"/>
+          <text x="54" y="215" fill="rgba(79,93,117,0.8)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">USER</text>
+          <text x="88" y="234" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Vericon user</text>
+          <text x="88" y="248" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">browser</text>
+
+          <rect x="192" y="200" width="148" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="192" y="200" width="148" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="200" y="206" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+          <text x="214" y="215" fill="rgba(45,49,66,0.8)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WEB</text>
+          <text x="266" y="234" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Vericon AI</text>
+          <text x="266" y="248" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">login · Crysto screens</text>
+
+          <rect x="192" y="344" width="148" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="192" y="344" width="148" height="56" rx="6" fill="#ececec" stroke="#4f5d75" stroke-width="1"/>
+          <rect x="200" y="350" width="28" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.40)" stroke-width="0.8"/>
+          <text x="214" y="359" fill="rgba(79,93,117,0.8)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DB</text>
+          <text x="266" y="378" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Database</text>
+          <text x="266" y="392" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">campaigns · files · runs</text>
+
+          <rect x="420" y="200" width="132" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="420" y="200" width="132" height="56" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1"/>
+          <rect x="428" y="206" width="28" height="12" rx="2" fill="transparent" stroke="rgba(235,108,54,0.40)" stroke-width="0.8"/>
+          <text x="442" y="215" fill="rgba(180,70,25,0.9)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+          <text x="486" y="234" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Crysto API</text>
+          <text x="486" y="248" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">clean · status · fetch</text>
+
+          <rect x="420" y="344" width="132" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="420" y="344" width="132" height="56" rx="6" fill="#ececec" stroke="#4f5d75" stroke-width="1"/>
+          <rect x="428" y="350" width="36" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.40)" stroke-width="0.8"/>
+          <text x="446" y="359" fill="rgba(79,93,117,0.8)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">QUEUE</text>
+          <text x="486" y="378" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Job queue</text>
+          <text x="486" y="392" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">one job per call</text>
+
+          <rect x="624" y="200" width="180" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="624" y="200" width="180" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="632" y="206" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+          <text x="646" y="215" fill="rgba(45,49,66,0.8)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">GPU</text>
+          <text x="714" y="234" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Engine on our server</text>
+          <text x="714" y="248" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Inworld · ClearerVoice · DFN3</text>
+
+          <rect x="624" y="344" width="180" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="624" y="344" width="180" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="632" y="350" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+          <text x="652" y="359" fill="rgba(45,49,66,0.8)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WORKER</text>
+          <text x="714" y="378" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Worker + engine adapter</text>
+          <text x="714" y="392" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">split · clean · join</text>
+
+          <rect x="640" y="456" width="148" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="640" y="456" width="148" height="56" rx="6" fill="#ececec" stroke="#4f5d75" stroke-width="1"/>
+          <rect x="648" y="462" width="32" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.40)" stroke-width="0.8"/>
+          <text x="664" y="471" fill="rgba(79,93,117,0.8)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DISK</text>
+          <text x="714" y="490" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Audio storage</text>
+          <text x="714" y="504" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">originals + clean files</text>
+
+          <rect x="868" y="344" width="112" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="868" y="344" width="112" height="56" rx="6" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="1" stroke-dasharray="5,4"/>
+          <rect x="876" y="350" width="28" height="12" rx="2" fill="transparent" stroke="rgba(46,90,168,0.40)" stroke-width="0.8"/>
+          <text x="890" y="359" fill="rgba(46,90,168,0.9)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+          <text x="924" y="378" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">ElevenLabs</text>
+          <text x="924" y="392" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Voice Isolator</text>
+
+          <line x1="30" y1="552" x2="970" y2="552" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+          <text x="30" y="574" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+          <rect x="100" y="564" width="16" height="12" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1"/>
+          <text x="124" y="574" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">The one entry point to Crysto</text>
+          <rect x="272" y="564" width="16" height="12" rx="2" fill="#ececec" stroke="#4f5d75" stroke-width="1"/>
+          <text x="296" y="574" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Stores data</text>
+          <line x1="368" y1="570" x2="396" y2="570" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <text x="404" y="574" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Always happens</text>
+          <line x1="492" y1="570" x2="520" y2="570" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+          <text x="528" y="574" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Only one option is used per call</text>
+          <line x1="692" y1="570" x2="720" y2="570" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+          <text x="728" y="574" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Call to another server</text>
+          <rect x="852" y="564" width="16" height="12" rx="2" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="1" stroke-dasharray="5,4"/>
+          <text x="876" y="574" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Outside company</text>
+        </svg>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <p><b>What happens to one call, step by step</b></p>
+          <ol>
+            <li>The user opens Crysto inside Vericon, uploads a recording and presses <b>Clean audio</b>.</li>
+            <li>Vericon saves a record of the file in the database and sends the request to the Crysto API.</li>
+            <li>The Crysto API puts a job in the queue and answers straight away, so the screen never freezes.</li>
+            <li>The worker takes the next job, splits the call into 10-minute pieces, and sends each piece to the engine.</li>
+            <li>The engine returns each piece cleaned. The worker joins the pieces back into one file.</li>
+            <li>The clean file is saved next to the original, and the status changes to <b>completed</b>.</li>
+            <li>In Vericon the user plays the original and the clean version side by side, then downloads the clean one.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <p><b>The words in the diagram</b></p>
+          <dl>
+            <dt>API</dt><dd>The door into the Crysto server. Vericon only ever talks to this.</dd>
+            <dt>Job queue</dt><dd>A waiting line. 100 calls can be uploaded at once and are cleaned a few at a time.</dd>
+            <dt>Worker</dt><dd>The program that does the cleaning work, one job after another.</dd>
+            <dt>Engine</dt><dd>The AI model that removes the noise. This is the part with several options.</dd>
+            <dt>Adapter</dt><dd>A small layer that lets the worker use any engine in the same way.</dd>
+            <dt>GPU</dt><dd>A graphics card. AI models run much faster on one than on a normal processor.</dd>
+          </dl>
+        </div>
+      </div>
+      <p class="small" style="margin-top:8px">Assumption: the database is drawn on the Vericon server and audio storage on the Crysto server. The 16 Dec call did not settle either.</p>
+    </section>
+
+    <section>
+      <p class="eyebrow">Diagram 2 · Inside the worker</p>
+      <h2>Four engines fit the same slot. One is used for each call.</h2>
+      <p>This is the part that caused the confusion. The adapter is like a power socket: Inworld, ClearerVoice, DeepFilterNet3 and ElevenLabs are four different plugs. A setting decides which one is plugged in. Three of them run on our own server. ElevenLabs is the only one where the audio is sent to another company.</p>
+
+      <div class="diagram-container">
+        <svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="crysto-engines-title crysto-engines-desc">
+          <title id="crysto-engines-title">Crysto engine adapter</title>
+          <desc id="crysto-engines-desc">The worker hands each audio piece to an engine adapter, which sends it to exactly one of four engines: Inworld, ClearerVoice or DeepFilterNet3 on the Crysto server, or ElevenLabs outside it; every engine returns the same kind of cleaned piece.</desc>
+          <defs>
+            <marker id="e-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+            <marker id="e-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+          </defs>
+          <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+          <rect x="544" y="32" width="212" height="272" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+          <rect x="556" y="36" width="140" height="12" rx="2" fill="#f5f5f5"/>
+          <text x="626" y="45" fill="rgba(45,49,66,0.55)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">RUNS ON THE CRYSTO SERVER</text>
+
+          <line x1="180" y1="260" x2="252" y2="260" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#e-arrow)"/>
+          <path d="M 416,228 H 448 Q 456,228 456,220 V 100 Q 456,92 464,92 H 560" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#e-arrow)"/>
+          <path d="M 416,244 H 480 Q 488,244 488,236 V 184 Q 488,176 496,176 H 560" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#e-arrow)"/>
+          <line x1="416" y1="260" x2="560" y2="260" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#e-arrow)"/>
+          <path d="M 416,276 H 464 Q 472,276 472,284 V 368 Q 472,376 480,376 H 560" fill="none" stroke="#2e5aa8" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#e-arrow-link)"/>
+          <path d="M 740,92 H 792 Q 800,92 800,100 V 204 Q 800,212 808,212 H 828" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#e-arrow)"/>
+          <path d="M 740,176 H 772 Q 780,176 780,184 V 220 Q 780,228 788,228 H 828" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#e-arrow)"/>
+          <line x1="740" y1="260" x2="828" y2="260" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#e-arrow)"/>
+          <path d="M 740,376 H 782 Q 790,376 790,368 V 284 Q 790,276 798,276 H 828" fill="none" stroke="#2e5aa8" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#e-arrow-link)"/>
+
+          <rect x="190" y="240" width="52" height="12" rx="2" fill="#f5f5f5"/>
+          <text x="216" y="249" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">10 MIN</text>
+          <rect x="496" y="356" width="40" height="12" rx="2" fill="#f5f5f5"/>
+          <text x="516" y="365" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">HTTPS</text>
+
+          <rect x="32" y="232" width="148" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="32" y="232" width="148" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="40" y="238" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+          <text x="60" y="247" fill="rgba(45,49,66,0.8)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WORKER</text>
+          <text x="106" y="266" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Worker</text>
+          <text x="106" y="280" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">splits call into pieces</text>
+
+          <rect x="252" y="212" width="164" height="96" rx="6" fill="#f5f5f5"/>
+          <rect x="252" y="212" width="164" height="96" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1"/>
+          <rect x="260" y="218" width="44" height="12" rx="2" fill="transparent" stroke="rgba(235,108,54,0.40)" stroke-width="0.8"/>
+          <text x="282" y="227" fill="rgba(180,70,25,0.9)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">ADAPTER</text>
+          <text x="334" y="258" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Engine adapter</text>
+          <text x="334" y="274" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">a setting picks one engine</text>
+          <text x="334" y="288" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">same call for all four</text>
+
+          <rect x="560" y="64" width="180" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="560" y="64" width="180" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="568" y="70" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+          <text x="582" y="79" fill="rgba(45,49,66,0.8)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">GPU</text>
+          <text x="650" y="98" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Inworld Voice Isolator</text>
+          <text x="650" y="112" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">free · claims voice removal</text>
+
+          <rect x="560" y="148" width="180" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="560" y="148" width="180" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="568" y="154" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+          <text x="582" y="163" fill="rgba(45,49,66,0.8)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">GPU</text>
+          <text x="650" y="182" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">ClearerVoice-Studio</text>
+          <text x="650" y="196" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">free · can train on our calls</text>
+
+          <rect x="560" y="232" width="180" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="560" y="232" width="180" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="568" y="238" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+          <text x="582" y="247" fill="rgba(45,49,66,0.8)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CPU</text>
+          <text x="650" y="266" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">DeepFilterNet3</text>
+          <text x="650" y="280" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">free · baseline, no GPU</text>
+
+          <rect x="560" y="348" width="180" height="56" rx="6" fill="#f5f5f5"/>
+          <rect x="560" y="348" width="180" height="56" rx="6" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="1" stroke-dasharray="5,4"/>
+          <rect x="568" y="354" width="28" height="12" rx="2" fill="transparent" stroke="rgba(46,90,168,0.40)" stroke-width="0.8"/>
+          <text x="582" y="363" fill="rgba(46,90,168,0.9)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+          <text x="650" y="382" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">ElevenLabs Voice Isolator</text>
+          <text x="650" y="396" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">paid · US$0.12 per minute</text>
+
+          <rect x="828" y="196" width="148" height="96" rx="6" fill="#f5f5f5"/>
+          <rect x="828" y="196" width="148" height="96" rx="6" fill="#ececec" stroke="#4f5d75" stroke-width="1"/>
+          <rect x="936" y="202" width="28" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.40)" stroke-width="0.8"/>
+          <text x="950" y="211" fill="rgba(79,93,117,0.8)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">OUT</text>
+          <text x="902" y="244" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Cleaned pieces</text>
+          <text x="902" y="260" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">joined into one file</text>
+          <text x="902" y="274" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">same format every time</text>
+
+          <line x1="30" y1="436" x2="970" y2="436" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+          <text x="30" y="458" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+          <rect x="110" y="448" width="16" height="12" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1"/>
+          <text x="134" y="458" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">The plug-in slot</text>
+          <line x1="250" y1="454" x2="278" y2="454" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#e-arrow)"/>
+          <text x="286" y="458" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">One of these paths is used per call</text>
+          <line x1="490" y1="454" x2="518" y2="454" stroke="#2e5aa8" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#e-arrow-link)"/>
+          <text x="526" y="458" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Audio leaves our servers</text>
+          <rect x="690" y="448" width="16" height="12" rx="2" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="1" stroke-dasharray="5,4"/>
+          <text x="714" y="458" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Outside company</text>
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <p class="eyebrow">Options · What each engine is</p>
+      <h2>Six options: four we can test now, two that need a vendor call first</h2>
+      <p style="max-width:none"><b>Sujan's plan stays as it is.</b> It uses DeepFilterNet3 as the main engine on our own server and ElevenLabs as the paid engine, with ClearerVoice for later. Inworld is added beside them as one more engine to test, because it is the only free one that claims to remove background voices.</p>
+      <table>
+        <tr><th>Engine</th><th>Named in</th><th>Who makes it</th><th>Where it runs</th><th>Cost</th><th>Good at</th><th>Weak point</th><th>Test now?</th></tr>
+        <tr><td><b>DeepFilterNet3</b></td><td>Sujan's plan (main local engine)</td><td>Open source</td><td>Our Crysto server, normal processor</td><td>Server only, cheapest</td><td>Fast and light. Removes hum, fans, keyboard noise.</td><td>A general noise remover. Expected to keep background voices.</td><td>Yes</td></tr>
+        <tr><td><b>ElevenLabs Voice Isolator</b></td><td>Sujan's plan (paid engine)</td><td>ElevenLabs, paid service</td><td>ElevenLabs servers, outside Australia</td><td>About US$0.12 per audio minute. About US$540 to 720 a day at 75 to 100 audio hours.</td><td>Nothing to install. Quickest to try.</td><td>Cost, and customer audio is sent overseas. Built for noise and music; background voices are uncertain. 500 MB or 1 hour per file.</td><td>Yes, with an API key</td></tr>
+        <tr><td><b>ClearerVoice-Studio</b> (MossFormer2_SE_48K)</td><td>Sujan's plan (for later) and the 16 Dec call</td><td>Alibaba, open source (Apache 2.0)</td><td>Our Crysto server, GPU</td><td>Server only</td><td>Comes with training scripts, so it can be trained further on our own calls</td><td>It is a speech-enhancement model, so it may keep other people's voices</td><td>Yes</td></tr>
+        <tr><td><b>Inworld Voice Isolator</b></td><td>The 16 Dec call and my research</td><td>Inworld, open source (Apache 2.0)</td><td>Our Crysto server, GPU preferred</td><td>Server only</td><td>Vendor says it removes noise, music and background chatter</td><td>No published speed figures. Not tested on phone audio by us.</td><td>Yes</td></tr>
+        <tr><td><b>Krisp</b></td><td>My research</td><td>Krisp, paid licence</td><td>To confirm with vendor</td><td>Not public</td><td>Built for call centers, including background voices</td><td>No documented way to process saved files</td><td>No, vendor call first</td></tr>
+        <tr><td><b>ai-coustics</b></td><td>My research</td><td>ai-coustics, paid</td><td>To confirm with vendor</td><td>Not public</td><td>Built for background voices</td><td>Its file-processing service was discontinued</td><td>No, vendor call first</td></tr>
+      </table>
+      <p class="small" style="max-width:none">Prices and model details come from web search summaries on 16 Dec 2026, not from reading each vendor page in full; confirm with each vendor before budgeting. The 16 Dec meeting summary also lists an engine called "Fathom", which is the name of the meeting recorder, so it is probably a transcription mistake.</p>
+    </section>
+
+    <section>
+      <p class="eyebrow">Scores · Estimates from published information</p>
+      <h2>On paper Inworld leads. The real answer comes from testing 30 calls.</h2>
+      <p>Each engine is scored from 1 (poor) to 5 (good). <b>These are my estimates from what each vendor publishes. None is a measurement on our audio.</b> Removing background voices is the whole reason for Crysto, so it counts three times in the total.</p>
+      <table>
+        <tr>
+          <th>Engine</th>
+          <th class="n">Removes background voices (×3)</th>
+          <th class="n">Works on saved files today</th>
+          <th class="n">Low running cost</th>
+          <th class="n">Audio stays on our servers</th>
+          <th class="n">Easy to set up</th>
+          <th class="n">Total out of 35</th>
+        </tr>
+        <tr><td><b>Inworld Voice Isolator</b></td><td class="n s4">4</td><td class="n s5">5</td><td class="n s4">4</td><td class="n s5">5</td><td class="n s3">3</td><td class="n tot best">29</td></tr>
+        <tr><td><b>ClearerVoice-Studio</b></td><td class="n s2">2</td><td class="n s5">5</td><td class="n s4">4</td><td class="n s5">5</td><td class="n s3">3</td><td class="n tot">23</td></tr>
+        <tr><td><b>DeepFilterNet3</b></td><td class="n s1">1</td><td class="n s5">5</td><td class="n s5">5</td><td class="n s5">5</td><td class="n s4">4</td><td class="n tot">22</td></tr>
+        <tr><td><b>ElevenLabs Voice Isolator</b></td><td class="n s3">3</td><td class="n s5">5</td><td class="n s1">1</td><td class="n s1">1</td><td class="n s5">5</td><td class="n tot">21</td></tr>
+        <tr><td><b>Krisp</b></td><td class="n s5">5</td><td class="n s1">1</td><td class="n sq">?</td><td class="n sq">?</td><td class="n s1">1</td><td class="n sq">Not scored</td></tr>
+        <tr><td><b>ai-coustics</b></td><td class="n s4">4</td><td class="n s1">1</td><td class="n sq">?</td><td class="n sq">?</td><td class="n s1">1</td><td class="n sq">Not scored</td></tr>
+      </table>
+      <p class="small">Total = (background voices × 3) + the other four scores. Krisp and ai-coustics have no total because their cost and hosting are unknown until we speak to them.</p>
+
+      <div class="grid2" style="margin-top:14px">
+        <div class="card answer">
+          <p><b>What I recommend</b></p>
+          <ol>
+            <li>Build the adapter first, so every engine plugs in the same way.</li>
+            <li>Test Inworld, ClearerVoice, ElevenLabs and DeepFilterNet3 on the same 30 real calls.</li>
+            <li>If Inworld removes the background voices and is fast enough, make it the default. It is free to run and the audio stays with us.</li>
+            <li>Keep ElevenLabs as a paid backup for the hardest calls, if the client accepts audio going overseas.</li>
+            <li>If none of the four works, speak to Krisp.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <p><b>What could change these scores</b></p>
+          <ul>
+            <li>The Inworld score rests on the vendor's own claim. It may do worse on phone-quality audio.</li>
+            <li>If the Crysto server has no GPU, Inworld and ClearerVoice may be too slow for 75 to 100 audio hours a day.</li>
+            <li>ElevenLabs may offer volume pricing, which would raise its cost score.</li>
+            <li>On mono calls an engine that keeps one main voice may also remove the customer or the agent. The test checks this.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

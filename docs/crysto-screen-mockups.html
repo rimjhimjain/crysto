@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crysto prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0F172A;background:#F8FAFC;font-size:14px}
+a{color:#0F766E}a:hover{color:#115E59}
+h1{margin:0;font-size:24px}h2{margin:0;font-size:16px}p{margin:0}
+.app{display:flex;flex-wrap:wrap;min-height:100vh}
+.side{flex:1 1 220px;max-width:240px;background:#0F172A;padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.side .logo{color:#fff;font-weight:700;font-size:18px;padding:4px 12px 20px}
+.side a{color:#CBD5E1;text-decoration:none;padding:12px;border-radius:8px}
+.side a.on{background:#0F766E;color:#fff;font-weight:600}
+.side .demo{margin-top:auto;color:#CBD5E1;font-size:12px;padding:12px;line-height:1.5}
+.main{flex:999 1 560px;min-width:0;padding:28px 40px;display:flex;flex-direction:column;gap:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sb{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:6px}
+.muted{color:#475569}.small{font-size:13px}.tiny{font-size:12px}
+.btn{height:44px;padding:0 16px;border:1px solid #CBD5E1;background:#fff;border-radius:8px;font:inherit;color:#0F172A;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.btn:hover{background:#F1F5F9;color:#0F172A}
+.btn.p{background:#0F766E;border-color:#0F766E;color:#fff;font-weight:600}.btn.p:hover{background:#115E59;color:#fff}
+.btn.sel{border-color:#0F766E;background:#F0FDFA;color:#115E59;font-weight:600}
+.btn.dark{background:#334155;border-color:#334155;color:#fff;font-weight:600}
+.btn.d{color:#991B1B}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;padding:0;font:inherit;color:#0F766E;text-decoration:underline;cursor:pointer;min-height:44px}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.stat{background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:16px 18px}
+.stat b{display:block;font-size:24px;margin-top:6px}
+.in{height:44px;border:1px solid #CBD5E1;border-radius:8px;padding:0 12px;font:inherit;background:#fff;width:100%}
+label{font-size:12px;font-weight:600;color:#475569}
+.chip{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.ok{background:#DCFCE7;color:#166534}.run{background:#DBEAFE;color:#1E40AF}.q{background:#F1F5F9;color:#334155}.fail{background:#FEE2E2;color:#991B1B}.ed{background:#FEF3C7;color:#92400E}
+.tw{background:#fff;border:1px solid #E2E8F0;border-radius:10px;overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:760px}
+th{padding:10px 14px;font-size:12px;font-weight:600;color:#475569;text-align:left;border-bottom:1px solid #E2E8F0;background:#F8FAFC}
+td{padding:10px 14px;border-bottom:1px solid #E2E8F0}
+tbody tr:last-child td{border-bottom:0}
+.r{text-align:right}
+.drop{border:2px dashed #94A3B8;border-radius:12px;background:#fff;padding:24px}
+.drop.over{border-color:#0F766E;background:#F0FDFA}
+.bar{height:6px;background:#E2E8F0;border-radius:999px;margin-top:6px}.bar i{display:block;height:6px;background:#1D4ED8;border-radius:999px}
+.wave{position:relative;border-radius:6px;overflow:hidden;cursor:pointer;user-select:none}
+.wave svg{display:block;width:100%}
+.ph{position:absolute;top:0;bottom:0;width:2px;background:#B45309;pointer-events:none}
+.reg{position:absolute;top:0;bottom:0;pointer-events:none;border-left:2px solid;border-right:2px solid}
+.reg.cut{background:rgba(153,27,27,.18);border-color:#991B1B}.reg.mute{background:rgba(146,64,14,.2);border-color:#92400E}.reg.cur{background:rgba(15,118,110,.18);border-color:#0F766E}
+.ver{border:1px solid #E2E8F0;border-radius:8px;padding:12px;text-align:left;background:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;width:100%;color:#0F172A}
+.ver.on{border-color:#0F766E;background:#F0FDFA}
+.play{width:48px;height:48px;border:0;border-radius:999px;background:#0F172A;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal{background:#fff;border-radius:12px;padding:24px;width:100%;max-width:460px;display:flex;flex-direction:column;gap:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:12px 18px;border-radius:8px;z-index:20;max-width:90vw}
+.empty{padding:28px;text-align:center;color:#475569}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<script>
+var K='crysto-proto-v1',S,n=0,sel={},CQ='',HQ='',CF='all',P={pos:0,on:false,which:'B'},FX={engine:'Local',preset:'Standard'},E=null;
+function uid(){return 'i'+Date.now().toString(36)+(n++)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(s){s=Math.round(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function ago(t){var m=Math.round((Date.now()-t)/60000);if(m<1)return'Just now';if(m<60)return m+' min ago';if(m<1440)return Math.round(m/60)+' h ago';return Math.round(m/1440)+' d ago'}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function mkFile(cid,name,len,ch){var t=Date.now();return{id:uid(),cid:cid,name:name,len:len,ch:ch,status:'uploaded',done:0,chunks:Math.max(1,Math.ceil(len/600)),engine:'',preset:'',lead:'',at:t,cur:1,versions:[{n:1,kind:'original',len:len,at:t}]}}
+function finish(f){var src=ver(f,f.src||1);f.versions.push({n:f.versions.length+1,kind:'clean',engine:f.engine,preset:f.preset,len:src.len,from:src.n,at:Date.now()});f.cur=f.versions.length;f.status='completed';f.done=f.chunks}
+function seed(){
+  S={campaigns:[],files:[],policies:[{id:uid(),name:'QA team',type:'Group',allowed:'both',def:'Local'},{id:uid(),name:'Crysto users',type:'Group',allowed:'local',def:'Local'}],set:{preset:'Standard',mb:500,min:120,days:7}};
+  var c1={id:uid(),name:'Energy sales, December',desc:'',engine:'Local',preset:'Standard',at:Date.now()-240000};
+  var c2={id:uid(),name:'Telco retention, worst calls',desc:'',engine:'ElevenLabs',preset:'Standard',at:Date.now()-3600000};
+  S.campaigns=[c1,c2];
+  var a=mkFile(c1.id,'call_20261214_0931.wav',3134,'Stereo');a.engine='Local';a.preset='Standard';finish(a);a.lead='48213';
+  var b=mkFile(c1.id,'call_20261214_1002.wav',3520,'Mono');b.engine='Local';b.preset='Maximum';b.status='processing';b.done=2;
+  var c=mkFile(c1.id,'call_20261214_1047.mp3',2765,'Mono');c.engine='ElevenLabs';c.preset='Standard';c.status='queued';
+  var d=mkFile(c1.id,'call_20261214_1120.wav',3692,'Stereo');d.engine='Local';d.preset='Standard';d.status='failed';d.done=4;d.lead='48240';
+  var e=mkFile(c1.id,'call_20261214_1255.flac',2958,'Stereo');
+  var g=mkFile(c2.id,'retention_0412.wav',3301,'Mono');g.engine='ElevenLabs';g.preset='Standard';finish(g);
+  S.files=[a,b,c,d,e,g];save();
+}
+function load(){try{S=JSON.parse(localStorage.getItem(K))}catch(e){S=null}if(!S||!S.campaigns)seed()}
+function camp(id){return S.campaigns.filter(function(c){return c.id===id})[0]}
+function file(id){return S.files.filter(function(f){return f.id===id})[0]}
+function ver(f,k){return f.versions[k-1]}
+function filesOf(cid){return S.files.filter(function(f){return f.cid===cid})}
+function elMin(fs){var m=0;fs.forEach(function(f){f.versions.forEach(function(v){if(v.kind==='clean'&&v.engine==='ElevenLabs')m+=v.len/60})});return Math.round(m)}
+function hours(fs){var h=0;fs.forEach(function(f){f.versions.forEach(function(v){if(v.kind==='clean')h+=v.len/3600})});return h.toFixed(1)}
+function toast(t){var l=document.getElementById('layer');var d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;l.appendChild(d);setTimeout(function(){d.remove()},2600)}
+var modalOk=null;
+function modal(title,body,ok,okLabel){modalOk=ok;var o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML='<form class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2>'+body+'<div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-a="closeModal">Cancel</button><button type="submit" class="btn p">'+esc(okLabel||'Save')+'</button></div></form>';document.getElementById('layer').appendChild(o);o.querySelector('form').addEventListener('submit',function(ev){ev.preventDefault();if(modalOk(o)!==false)closeModal()});var f=o.querySelector('input,select');if(f)f.focus()}
+function closeModal(){var o=document.getElementById('ov');if(o)o.remove();modalOk=null}
+function engSel(id,val){return '<select class="in" id="'+id+'"><option'+(val==='Local'?' selected':'')+' value="Local">Local (DeepFilterNet3)</option><option'+(val==='ElevenLabs'?' selected':'')+' value="ElevenLabs">ElevenLabs Voice Isolator</option></select>'}
+function preSel(id,val){return '<select class="in" id="'+id+'">'+['Light','Standard','Maximum'].map(function(p){return '<option'+(p===val?' selected':'')+'>'+p+'</option>'}).join('')+'</select>'}
+function hash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%9973;return h+1}
+function wave(sd,floor,amp,mid){var d='',s=sd;for(var i=0;i<150;i++){s=(s*9301+49297)%233280;var r=s/233280,talk=Math.sin(i/7+sd)>-0.2?1:0.15,h=Math.max(1,Math.round(floor+r*amp*talk));d+='M'+(i*4+2)+' '+(mid-h)+'v'+(h*2)}return d}
+function queue(f,engine,preset){f.engine=engine;f.preset=preset;f.src=ver(f,f.cur).kind==='clean'?(ver(f,f.cur).from||1):f.cur;f.chunks=Math.max(1,Math.ceil(ver(f,f.src).len/600));f.done=0;f.status='queued';camp(f.cid).at=Date.now()}
+function chip(f){
+  var x='';
+  if(f.status==='completed')x='<span class="chip ok">Completed</span>';
+  else if(f.status==='processing')x='<span class="chip run">Processing · '+f.done+' of '+f.chunks+' chunks</span><div class="bar" role="img" aria-label="'+f.done+' of '+f.chunks+' chunks done"><i style="width:'+Math.round(f.done/f.chunks*100)+'%"></i></div>';
+  else if(f.status==='queued')x='<span class="chip q">Queued</span> <button class="link small" data-a="cancel" data-id="'+f.id+'">Cancel</button>';
+  else if(f.status==='failed')x='<span class="chip fail">Failed · chunk '+(f.done+1)+'</span> <button class="link small" data-a="retry" data-id="'+f.id+'">Retry failed chunks</button>';
+  else x='<span class="chip q">Uploaded</span>';
+  if(f.versions.some(function(v){return v.kind==='edit'}))x+=' <span class="chip ed">Edited</span>';
+  return x;
+}
+function shell(on,inner){return '<div class="app"><nav class="side" aria-label="Main"><div class="logo">Vericon AI</div><a href="#/"'+(on==='c'?' class="on" aria-current="page"':'')+'>Crysto</a><a href="#/admin"'+(on==='a'?' class="on" aria-current="page"':'')+'>Admin · Crysto settings</a><div class="demo">Prototype with sample data. Nothing is uploaded or cleaned for real.<br><button class="link" style="color:#fff" data-a="reset">Reset demo data</button></div></nav><main class="main">'+inner+'</main></div>'}
+function homeRows(){
+  var cs=S.campaigns.filter(function(c){return c.name.toLowerCase().indexOf(HQ.toLowerCase())>-1});
+  if(!cs.length)return '<tr><td colspan="6" class="empty">No campaigns yet. Use New campaign to add one.</td></tr>';
+  return cs.map(function(c){var fs=filesOf(c.id),k={};fs.forEach(function(f){k[f.status]=(k[f.status]||0)+1});
+    var chips=[['completed','ok','done'],['processing','run','running'],['queued','q','queued'],['failed','fail','failed'],['uploaded','q','uploaded']].filter(function(a){return k[a[0]]}).map(function(a){return '<span class="chip '+a[1]+'">'+k[a[0]]+' '+a[2]+'</span>'}).join(' ')||'<span class="muted">No files</span>';
+    return '<tr><td><a href="#/c/'+c.id+'"><b>'+esc(c.name)+'</b></a></td><td>'+chips+'</td><td class="r">'+hours(fs)+'</td><td class="r">'+elMin(fs)+'</td><td>'+c.engine+' · '+c.preset+'</td><td class="muted">'+ago(c.at)+'</td></tr>'}).join('');
+}
+function home(){
+  var q=S.files.filter(function(f){return f.status==='queued'||f.status==='processing'}).length;
+  return shell('c','<div class="row sb"><div class="col"><h1>Campaigns</h1><p class="muted">Each campaign holds a batch of call recordings to clean.</p></div><button class="btn p" data-a="newCampaign">New campaign</button></div>'+
+  '<div class="grid4"><div class="stat"><span class="tiny muted">Campaigns</span><b>'+S.campaigns.length+'</b></div><div class="stat"><span class="tiny muted">Files in queue</span><b>'+q+'</b></div><div class="stat"><span class="tiny muted">Audio hours cleaned</span><b>'+hours(S.files)+'</b></div><div class="stat"><span class="tiny muted">ElevenLabs minutes</span><b>'+elMin(S.files)+'</b></div></div>'+
+  '<div class="row"><label for="hq" style="position:absolute;left:-9999px">Search campaigns</label><input class="in" style="max-width:360px" id="hq" type="search" placeholder="Search campaigns" value="'+esc(HQ)+'"></div>'+
+  '<div class="tw"><table><thead><tr><th style="width:26%">Campaign</th><th style="width:28%">Files by status</th><th class="r" style="width:11%">Audio hours</th><th class="r" style="width:12%">ElevenLabs min</th><th style="width:13%">Default</th><th style="width:10%">Last activity</th></tr></thead><tbody id="hb">'+homeRows()+'</tbody></table></div>');
+}
+function fileRows(c){
+  var fs=filesOf(c.id).filter(function(f){return (CF==='all'||f.status===CF)&&(f.name+' '+f.lead).toLowerCase().indexOf(CQ.toLowerCase())>-1});
+  if(!fs.length)return '<tr><td colspan="7" class="empty">No files here. Drop recordings above or use Choose files.</td></tr>';
+  return fs.map(function(f){return '<tr><td><input type="checkbox" data-c="pick" data-id="'+f.id+'"'+(sel[f.id]?' checked':'')+' aria-label="Select '+esc(f.name)+'"></td><td><a href="#/f/'+f.id+'"><b>'+esc(f.name)+'</b></a></td><td>'+fmt(f.len)+'</td><td>'+f.ch+'</td><td>'+chip(f)+'</td><td>'+(f.engine?f.engine+' · '+f.preset:'<span class="muted">Not processed yet</span>')+'</td><td>'+(f.lead?'Lead '+esc(f.lead):'<span class="muted">Not linked</span>')+'</td></tr>'}).join('');
+}
+function picked(c){return filesOf(c.id).filter(function(f){return sel[f.id]})}
+function campaign(c){
+  var fs=filesOf(c.id),nsel=picked(c).length;
+  return shell('c','<div class="small muted"><a href="#/">Campaigns</a> / '+esc(c.name)+'</div><div class="row sb"><div class="col"><h1>'+esc(c.name)+'</h1><p class="muted">'+fs.length+' files · '+hours(fs)+' audio hours cleaned · Default: '+c.engine+' engine, '+c.preset+' preset</p></div><div class="row"><button class="btn" data-a="editCampaign" data-id="'+c.id+'">Campaign settings</button><button class="btn d" data-a="delCampaign" data-id="'+c.id+'">Delete</button></div></div>'+
+  '<div class="drop row sb" id="drop"><div class="col"><b>Drop call recordings here</b><span class="small muted">WAV, MP3 or FLAC. Up to '+S.set.mb+' MB per file. Duplicates in this campaign are skipped.</span></div><div class="row"><button class="btn" data-a="sample" data-id="'+c.id+'">Add a sample call</button><button class="btn p" data-a="choose">Choose files</button><input type="file" id="fi" multiple accept="audio/*" hidden></div></div>'+
+  '<div class="row sb"><div class="row"><label for="cq" style="position:absolute;left:-9999px">Search files</label><input class="in" style="width:260px" id="cq" type="search" placeholder="Search by file name or Lead ID" value="'+esc(CQ)+'"><label for="cf" style="position:absolute;left:-9999px">Status</label><select class="in" style="width:170px" id="cf">'+[['all','Status: All'],['uploaded','Uploaded'],['queued','Queued'],['processing','Processing'],['completed','Completed'],['failed','Failed']].map(function(o){return '<option value="'+o[0]+'"'+(CF===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>'+
+  '<div class="row"><span class="small muted" id="nsel">'+nsel+' selected</span><button class="btn p" data-a="process" data-id="'+c.id+'">Process</button><button class="btn" data-a="zip" data-id="'+c.id+'">Download zip</button><button class="btn" data-a="linkMany" data-id="'+c.id+'">Link</button><button class="btn d" data-a="delFiles" data-id="'+c.id+'">Delete</button></div></div>'+
+  '<div class="tw"><table><thead><tr><th style="width:5%"><input type="checkbox" data-c="pickAll" data-id="'+c.id+'" aria-label="Select all files"></th><th style="width:27%">File</th><th style="width:9%">Length</th><th style="width:9%">Channels</th><th style="width:22%">Status</th><th style="width:15%">Engine and preset</th><th style="width:13%">Linked to</th></tr></thead><tbody id="fb">'+fileRows(c)+'</tbody></table></div>');
+}
+function filePage(f){
+  var c=camp(f.cid),cur=ver(f,f.cur),hasB=f.cur>1,sd=hash(f.id),pct=(P.pos/f.len*100).toFixed(2);
+  if(!hasB)P.which='A';
+  var bl=cur.kind==='clean'?'Clean · '+cur.engine+' · '+cur.preset:cur.kind==='edit'?'Edited version '+cur.n:'No clean version yet';
+  return shell('c','<div class="small muted"><a href="#/">Campaigns</a> / <a href="#/c/'+c.id+'">'+esc(c.name)+'</a> / '+esc(f.name)+'</div><div class="row sb"><div class="col"><h1>'+esc(f.name)+'</h1><p class="muted">'+fmt(f.len)+' · '+f.ch+' · '+chip(f)+'</p></div><a class="btn" href="#/f/'+f.id+'/edit">Edit audio</a></div>'+
+  '<div class="row" style="align-items:flex-start;gap:20px"><div class="col" style="flex:2 1 520px;min-width:0;gap:20px">'+
+  '<section class="card" aria-label="Player"><div class="row sb"><h2>Original and clean</h2><div class="row" role="group" aria-label="Version playing" style="gap:4px;background:#F1F5F9;padding:4px;border-radius:8px"><button class="btn'+(P.which==='A'?' dark':'')+'" data-a="ab" data-w="A" aria-pressed="'+(P.which==='A')+'">A · Original</button><button class="btn'+(P.which==='B'?' p':'')+'" data-a="ab" data-w="B" aria-pressed="'+(P.which==='B')+'"'+(hasB?'':' disabled')+'>B · Version '+f.cur+'</button></div></div>'+
+  '<div class="wave" id="pw" data-len="'+f.len+'"><div class="tiny muted" style="font-weight:600;padding:2px 0">Original</div><svg viewBox="0 0 600 70" preserveAspectRatio="none" height="70" style="background:#F8FAFC" role="img" aria-label="Waveform of the original"><path d="'+wave(sd,8,26,35)+'" stroke="#64748B" stroke-width="2" fill="none"/></svg><div class="tiny" style="font-weight:600;padding:8px 0 2px;color:#0F766E">'+esc(bl)+'</div><svg viewBox="0 0 600 70" preserveAspectRatio="none" height="70" style="background:#F0FDFA" role="img" aria-label="Waveform of the current version"><path d="'+(hasB?wave(sd,cur.kind==='clean'?1:8,26,35):'')+'" stroke="#0F766E" stroke-width="2" fill="none"/></svg><div class="ph" id="ph" style="left:'+pct+'%"></div></div>'+
+  '<div class="row" style="gap:14px"><button class="play" data-a="play" aria-label="Play or pause" id="pb">'+(P.on?'❚❚':'▶')+'</button><b id="pt">'+fmt(P.pos)+'</b><span class="muted">/ '+fmt(f.len)+'</span><span class="small muted">Playing '+(P.which==='A'?'A, the original':'B, version '+f.cur)+'. Click the waveform to jump. Demo playback runs fast and has no sound.</span></div></section>'+
+  '<section class="card" aria-label="Clean again"><h2>Clean with these settings</h2><div class="row" style="align-items:flex-end;gap:16px"><div class="col"><label for="fe">Engine</label>'+engSel('fe',FX.engine)+'</div><div class="col"><span class="tiny muted" style="font-weight:600">Strength</span><div class="row" role="group" aria-label="Strength preset" style="gap:6px">'+['Light','Standard','Maximum'].map(function(p){return '<button class="btn'+(FX.preset===p?' sel':'')+'" data-a="preset" data-p="'+p+'" aria-pressed="'+(FX.preset===p)+'">'+p+'</button>'}).join('')+'</div></div><button class="btn p" data-a="processOne" data-id="'+f.id+'"'+(f.status==='queued'||f.status==='processing'?' disabled':'')+'>Process as new version</button></div><p class="small muted">The original is never changed. Each run adds a version.</p></section>'+
+  '<section class="card" aria-label="Downloads"><div class="row sb"><h2>Download version '+f.cur+'</h2><div class="row">'+['WAV','FLAC','MP3'].map(function(x){return '<button class="btn" data-a="dl" data-x="'+x+'">'+x+'</button>'}).join('')+'</div></div></section></div>'+
+  '<aside class="col" style="flex:1 1 280px;min-width:0;gap:20px"><section class="card" aria-label="Version history"><h2>Version history</h2>'+f.versions.slice().reverse().map(function(v){var t=v.kind==='original'?'Original':v.kind==='edit'?'Edited':'Clean',s=v.kind==='original'?'Uploaded file, never changed':v.kind==='edit'?v.edits.length+' edits · made from version '+v.from+' · '+fmt(v.len):v.engine+' · '+v.preset+' · from version '+v.from;return '<button class="ver'+(v.n===f.cur?' on':'')+'" data-a="pickVer" data-id="'+f.id+'" data-n="'+v.n+'"><b>Version '+v.n+' · '+t+(v.n===f.cur?' (showing)':'')+'</b><span class="small muted">'+s+'</span><span class="tiny muted">'+ago(v.at)+'</span></button>'}).join('')+'</section>'+
+  '<section class="card" aria-label="Linked Vericon record"><h2>Linked Vericon record</h2>'+(f.lead?'<div>Lead '+esc(f.lead)+'</div><p class="small muted">Vericon keeps using the original audio as the evidence of record. The clean file is a listening aid.</p><div class="row"><button class="btn" data-a="link" data-id="'+f.id+'">Change link</button><button class="btn d" data-a="unlink" data-id="'+f.id+'">Unlink</button></div>':'<p class="small muted">Not linked to a Vericon recording or sale.</p><div class="row"><button class="btn" data-a="link" data-id="'+f.id+'">Link by Lead ID</button></div>')+'</section></aside></div>');
+}
+function cutLen(f){var cuts=E.edits.filter(function(e){return e.op==='cut'}).map(function(e){return[e.a,e.b]}).sort(function(x,y){return x[0]-y[0]}),t=0,end=0;cuts.forEach(function(c){var a=Math.max(c[0],end);if(c[1]>a){t+=c[1]-a;end=c[1]}});return E.len-t}
+function editor(f){
+  if(!E||E.fid!==f.id)E={fid:f.id,from:f.cur,len:ver(f,f.cur).len,edits:[],redo:[],sel:null};
+  var L=E.len,reg=E.edits.map(function(e){return '<div class="reg '+e.op+'" style="left:'+(e.a/L*100)+'%;width:'+((e.b-e.a)/L*100)+'%"></div>'}).join('')+(E.sel?'<div class="reg cur" id="cs" style="left:'+(E.sel.a/L*100)+'%;width:'+((E.sel.b-E.sel.a)/L*100)+'%"></div>':'<div class="reg cur" id="cs" style="display:none"></div>'),no=E.sel?'':' disabled';
+  return shell('c','<div class="small muted"><a href="#/c/'+f.cid+'">'+esc(camp(f.cid).name)+'</a> / <a href="#/f/'+f.id+'">'+esc(f.name)+'</a> / Edit</div><div class="row sb"><div class="col"><h1>Edit audio</h1><p class="muted">Editing from version '+E.from+'. Saving makes a new version; the original never changes.</p></div><div class="row"><a class="btn" href="#/f/'+f.id+'">Cancel</a><button class="btn sel" data-a="saveEdit" data-id="'+f.id+'"'+(E.edits.length?'':' disabled')+'>Save as new version</button><button class="btn p" data-a="saveEdit" data-clean="1" data-id="'+f.id+'"'+(E.edits.length?'':' disabled')+'>Save and clean</button></div></div>'+
+  '<section class="card" aria-label="Editor"><div class="row" role="toolbar" aria-label="Edit actions"><button class="btn" data-a="op" data-op="cut"'+no+'>Cut selection</button><button class="btn" data-a="op" data-op="mute"'+no+'>Mute selection</button><button class="btn" data-a="op" data-op="keep"'+no+'>Keep only this</button><button class="btn" data-a="undo"'+(E.edits.length?'':' disabled')+'>Undo</button><button class="btn" data-a="redo"'+(E.redo.length?'':' disabled')+'>Redo</button></div>'+
+  '<div class="row sb tiny muted"><span>0:00</span><span>'+fmt(L/4)+'</span><span>'+fmt(L/2)+'</span><span>'+fmt(L*3/4)+'</span><span>'+fmt(L)+'</span></div>'+
+  '<div class="wave" id="ew" style="cursor:crosshair"><svg viewBox="0 0 600 120" preserveAspectRatio="none" height="150" style="background:#F8FAFC" role="img" aria-label="Waveform of the call"><path d="'+wave(hash(f.id),6,44,60)+'" stroke="#475569" stroke-width="2" fill="none"/></svg>'+reg+'</div>'+
+  '<p class="small muted" id="st">'+(E.sel?'Selection '+fmt(E.sel.a)+' to '+fmt(E.sel.b)+'. Choose Cut, Mute or Keep only this.':'Drag across the waveform to select a part of the call.')+'</p></section>'+
+  '<section class="tw" aria-label="Edit list"><div class="row sb" style="padding:16px 20px"><h2>Edits in this version</h2><span class="small muted">New length '+fmt(cutLen(f))+', from '+fmt(L)+'. The edit list is kept in the audit log.</span></div><table style="min-width:560px"><thead><tr><th style="width:10%">#</th><th style="width:22%">Action</th><th style="width:20%">From</th><th style="width:20%">To</th><th style="width:16%">Length</th><th style="width:12%"><br></th></tr></thead><tbody>'+(E.edits.length?E.edits.map(function(e,i){return '<tr><td>'+(i+1)+'</td><td><span class="chip '+(e.op==='cut'?'fail':'ed')+'">'+(e.op==='cut'?'Cut':'Mute')+'</span></td><td>'+fmt(e.a)+'</td><td>'+fmt(e.b)+'</td><td>'+fmt(e.b-e.a)+'</td><td><button class="link" data-a="rmEdit" data-i="'+i+'">Remove</button></td></tr>'}).join(''):'<tr><td colspan="6" class="empty">No edits yet.</td></tr>')+'</tbody></table></section>');
+}
+function admin(){
+  var w=S.files.filter(function(f){return f.status==='queued'}).length,r=S.files.filter(function(f){return f.status==='processing'}).length,al={both:'Local and ElevenLabs',local:'Local only',el:'ElevenLabs only'};
+  return shell('a','<div class="row sb"><div class="col"><h1>Crysto settings</h1><p class="muted">Vericon admins only. Crysto-only users never see this screen.</p></div><button class="btn p" data-a="saveSet">Save changes</button></div>'+
+  '<div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"><section class="card" aria-label="Engines"><h2>Engines</h2><div class="row sb"><div class="col" style="gap:2px"><b>Local (DeepFilterNet3)</b><span class="small muted">Runs on this server</span></div><span class="chip ok">Ready</span></div><div class="row sb"><div class="col" style="gap:2px"><b>ElevenLabs Voice Isolator</b><span class="small muted">API key is set on the server. Its value is never shown.</span></div><span class="chip ok">Key set</span></div><div class="col"><label for="sp">Default preset</label>'+preSel('sp',S.set.preset)+'</div></section>'+
+  '<section class="card" aria-label="Queue and usage"><h2>Queue and usage</h2><div class="grid4" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div class="stat"><span class="tiny muted">Calls waiting</span><b>'+w+'</b></div><div class="stat"><span class="tiny muted">Calls processing</span><b>'+r+'</b></div><div class="stat"><span class="tiny muted">ElevenLabs minutes</span><b>'+elMin(S.files)+'</b></div><div class="stat"><span class="tiny muted">Audio hours cleaned</span><b>'+hours(S.files)+'</b></div></div></section></div>'+
+  '<section class="tw" aria-label="Engine policy"><div class="row sb" style="padding:16px 20px"><div class="col" style="gap:4px"><h2>Engine policy</h2><span class="small muted">A user setting beats the group setting. No row means the system default: Local only.</span></div><button class="btn" data-a="addPolicy">Add group or user</button></div><table><thead><tr><th style="width:28%">Group or user</th><th style="width:12%">Type</th><th style="width:28%">Allowed engines</th><th style="width:20%">Default engine</th><th style="width:12%"><br></th></tr></thead><tbody>'+(S.policies.length?S.policies.map(function(p){return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+p.type+'</td><td><select class="in" data-c="polAllowed" data-id="'+p.id+'" aria-label="Allowed engines for '+esc(p.name)+'">'+Object.keys(al).map(function(k){return '<option value="'+k+'"'+(p.allowed===k?' selected':'')+'>'+al[k]+'</option>'}).join('')+'</select></td><td><select class="in" data-c="polDef" data-id="'+p.id+'" aria-label="Default engine for '+esc(p.name)+'">'+(p.allowed==='el'?'':'<option'+(p.def==='Local'?' selected':'')+'>Local</option>')+(p.allowed==='local'?'':'<option'+(p.def==='ElevenLabs'?' selected':'')+'>ElevenLabs</option>')+'</select></td><td><button class="link" data-a="rmPolicy" data-id="'+p.id+'">Remove</button></td></tr>'}).join(''):'<tr><td colspan="5" class="empty">No policies. Everyone uses the system default.</td></tr>')+'</tbody></table></section>'+
+  '<section class="card" aria-label="Limits and archiving"><h2>Limits and archiving</h2><div class="grid4"><div class="col"><label for="smb">Largest file (MB)</label><input class="in" id="smb" type="number" min="1" value="'+S.set.mb+'"></div><div class="col"><label for="smin">Longest call (minutes)</label><input class="in" id="smin" type="number" min="1" value="'+S.set.min+'"></div><div class="col"><label for="sd">Move to S3 after (days)</label><input class="in" id="sd" type="number" min="1" value="'+S.set.days+'"></div></div><p class="small muted">Nothing is deleted unless a campaign sets a retention period.</p></section>');
+}
+function route(){var h=location.hash.replace(/^#\/?/,'').split('/');return{p:h[0]||'',id:h[1],x:h[2]}}
+function render(){
+  var r=route(),html;
+  if(r.p==='c'&&camp(r.id))html=campaign(camp(r.id));
+  else if(r.p==='f'&&file(r.id))html=r.x==='edit'?editor(file(r.id)):filePage(file(r.id));
+  else if(r.p==='admin')html=admin();
+  else html=home();
+  document.getElementById('app').innerHTML=html;
+}
+function campaignForm(c){return '<div class="col"><label for="mn">Campaign name</label><input class="in" id="mn" required maxlength="80" value="'+esc(c?c.name:'')+'"></div><div class="col"><label for="md">Description (optional)</label><input class="in" id="md" maxlength="160" value="'+esc(c?c.desc:'')+'"></div><div class="row" style="align-items:flex-end"><div class="col" style="flex:1 1 180px"><label for="me">Default engine</label>'+engSel('me',c?c.engine:'Local')+'</div><div class="col" style="flex:1 1 140px"><label for="mp">Default preset</label>'+preSel('mp',c?c.preset:S.set.preset)+'</div></div>'}
+function addFiles(c,list){
+  var added=0,skipped=0;
+  Array.prototype.forEach.call(list,function(fl){
+    if(filesOf(c.id).some(function(f){return f.name===fl.name})||fl.size>S.set.mb*1048576){skipped++;return}
+    var f=mkFile(c.id,fl.name,2700+Math.round(Math.random()*900),'Not read');S.files.push(f);added++;
+    try{var a=new Audio(),u=URL.createObjectURL(fl);a.preload='metadata';a.onloadedmetadata=function(){if(isFinite(a.duration)&&a.duration>0){f.len=Math.round(a.duration);f.versions[0].len=f.len;f.chunks=Math.max(1,Math.ceil(f.len/600));save();render()}URL.revokeObjectURL(u)};a.src=u}catch(e){}
+  });
+  c.at=Date.now();save();render();toast(added+' file'+(added===1?'':'s')+' added'+(skipped?', '+skipped+' skipped (duplicate or too large)':''));
+}
+var A={
+  closeModal:closeModal,
+  reset:function(){localStorage.removeItem(K);sel={};seed();location.hash='#/';render();toast('Demo data reset')},
+  newCampaign:function(){modal('New campaign',campaignForm(),function(o){var nm=o.querySelector('#mn').value.trim();if(!nm)return false;var c={id:uid(),name:nm,desc:o.querySelector('#md').value.trim(),engine:o.querySelector('#me').value,preset:o.querySelector('#mp').value,at:Date.now()};S.campaigns.unshift(c);save();location.hash='#/c/'+c.id;toast('Campaign created')},'Create campaign')},
+  editCampaign:function(d){var c=camp(d.id);modal('Campaign settings',campaignForm(c),function(o){var nm=o.querySelector('#mn').value.trim();if(!nm)return false;c.name=nm;c.desc=o.querySelector('#md').value.trim();c.engine=o.querySelector('#me').value;c.preset=o.querySelector('#mp').value;save();render();toast('Campaign saved')})},
+  delCampaign:function(d){var c=camp(d.id);modal('Delete this campaign?','<p>'+esc(c.name)+' and its '+filesOf(c.id).length+' files will be removed from this demo.</p>',function(){S.files=S.files.filter(function(f){return f.cid!==c.id});S.campaigns=S.campaigns.filter(function(x){return x!==c});save();location.hash='#/';toast('Campaign deleted')},'Delete')},
+  choose:function(){document.getElementById('fi').click()},
+  sample:function(d){var c=camp(d.id),t=new Date(),nm='call_'+t.getFullYear()+('0'+(t.getMonth()+1)).slice(-2)+('0'+t.getDate()).slice(-2)+'_'+('000'+Math.floor(Math.random()*10000)).slice(-4)+'.wav';S.files.push(mkFile(c.id,nm,2700+Math.round(Math.random()*900),Math.random()<.5?'Mono':'Stereo'));c.at=Date.now();save();render();toast('Sample call added')},
+  process:function(d){var c=camp(d.id),fs=picked(c).filter(function(f){return f.status!=='queued'&&f.status!=='processing'});if(!fs.length){toast('Select one or more files that are not already in the queue');return}
+    modal('Process '+fs.length+' file'+(fs.length===1?'':'s'),'<div class="col"><label for="me">Engine</label>'+engSel('me',c.engine)+'</div><div class="col"><label for="mp">Strength preset</label>'+preSel('mp',c.preset)+'</div><p class="small muted">Each call is split into 10-minute chunks. Two calls run at a time.</p>',function(o){var en=o.querySelector('#me').value,pr=o.querySelector('#mp').value;fs.forEach(function(f){queue(f,en,pr)});sel={};save();render();toast(fs.length+' queued')},'Start processing')},
+  cancel:function(d){var f=file(d.id);f.status=f.versions.length>1?'completed':'uploaded';save();render();toast('Cancelled')},
+  retry:function(d){var f=file(d.id);f.status='queued';save();render();toast('Retrying the failed chunks')},
+  zip:function(d){var k=picked(camp(d.id)).length;toast(k?'Demo only: a zip of '+k+' files would download here':'Select files first')},
+  dl:function(d){toast('Demo only: the '+d.x+' file would download here')},
+  linkMany:function(d){var fs=picked(camp(d.id));if(!fs.length){toast('Select files first');return}A._link(fs)},
+  link:function(d){A._link([file(d.id)])},
+  _link:function(fs){modal('Link to a Vericon record','<div class="col"><label for="ml">Lead ID</label><input class="in" id="ml" required inputmode="numeric" maxlength="12" value="'+esc(fs[0].lead||'')+'"></div><p class="small muted">In the real screen this searches Vericon by Lead ID, phone number or SFID.</p>',function(o){var v=o.querySelector('#ml').value.trim();if(!v)return false;fs.forEach(function(f){f.lead=v});save();render();toast('Linked to Lead '+v)},'Link')},
+  unlink:function(d){file(d.id).lead='';save();render();toast('Link removed')},
+  delFiles:function(d){var fs=picked(camp(d.id));if(!fs.length){toast('Select files first');return}modal('Delete '+fs.length+' file'+(fs.length===1?'':'s')+'?','<p>They will be removed from this demo.</p>',function(){S.files=S.files.filter(function(f){return fs.indexOf(f)<0});sel={};save();render();toast('Deleted')},'Delete')},
+  ab:function(d){P.which=d.w;render()},
+  play:function(){P.on=!P.on;render()},
+  preset:function(d){FX.preset=d.p;render()},
+  processOne:function(d){var f=file(d.id),e=document.getElementById('fe');FX.engine=e.value;queue(f,FX.engine,FX.preset);save();render();toast('Queued with '+FX.engine+', '+FX.preset)},
+  pickVer:function(d){file(d.id).cur=+d.n;P.which=+d.n>1?'B':'A';save();render()},
+  op:function(d){if(!E||!E.sel)return;var s=E.sel;if(d.op==='keep'){if(s.a>0)E.edits.push({op:'cut',a:0,b:s.a,g:s.b<E.len?1:0});if(s.b<E.len)E.edits.push({op:'cut',a:s.b,b:E.len})}else E.edits.push({op:d.op,a:s.a,b:s.b});E.redo=[];E.sel=null;render()},
+  undo:function(){var e=E.edits.pop();if(e){E.redo.push(e);if(E.edits.length&&E.edits[E.edits.length-1].g){E.redo.push(E.edits.pop())}}render()},
+  redo:function(){var e=E.redo.pop();if(e){E.edits.push(e);if(e.g&&E.redo.length)E.edits.push(E.redo.pop())}render()},
+  rmEdit:function(d){E.edits.splice(+d.i,1);render()},
+  saveEdit:function(d){var f=file(d.id);f.versions.push({n:f.versions.length+1,kind:'edit',from:E.from,edits:E.edits.slice(),len:cutLen(f),at:Date.now()});f.cur=f.versions.length;if(d.clean){var c=camp(f.cid);queue(f,c.engine,c.preset)}E=null;save();location.hash='#/f/'+f.id;toast(d.clean?'Saved as a new version and queued for cleaning':'Saved as a new version')},
+  saveSet:function(){S.set={preset:document.getElementById('sp').value,mb:Math.max(1,+document.getElementById('smb').value||500),min:Math.max(1,+document.getElementById('smin').value||120),days:Math.max(1,+document.getElementById('sd').value||7)};save();render();toast('Settings saved')},
+  addPolicy:function(){modal('Add group or user','<div class="col"><label for="pn">Name</label><input class="in" id="pn" required maxlength="60"></div><div class="col"><label for="pt2">Type</label><select class="in" id="pt2"><option>Group</option><option>User</option></select></div><div class="col"><label for="pa">Allowed engines</label><select class="in" id="pa"><option value="local">Local only</option><option value="both">Local and ElevenLabs</option><option value="el">ElevenLabs only</option></select></div>',function(o){var nm=o.querySelector('#pn').value.trim();if(!nm)return false;var a=o.querySelector('#pa').value;S.policies.push({id:uid(),name:nm,type:o.querySelector('#pt2').value,allowed:a,def:a==='el'?'ElevenLabs':'Local'});save();render();toast('Policy added')},'Add')},
+  rmPolicy:function(d){S.policies=S.policies.filter(function(p){return p.id!==d.id});save();render();toast('Policy removed')}
+};
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-a]');
+  if(b&&!b.disabled&&A[b.dataset.a]){ev.preventDefault();A[b.dataset.a](b.dataset);return}
+  var w=ev.target.closest('#pw');
+  if(w){var r=w.getBoundingClientRect();P.pos=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*(+w.dataset.len);render()}
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target,c=t.dataset.c;
+  if(t.id==='fi'){var r=route();if(t.files.length)addFiles(camp(r.id),t.files)}
+  else if(t.id==='cf'){CF=t.value;render()}
+  else if(t.id==='fe'){FX.engine=t.value}
+  else if(c==='pick'){if(t.checked)sel[t.dataset.id]=1;else delete sel[t.dataset.id];document.getElementById('nsel').textContent=Object.keys(sel).length+' selected'}
+  else if(c==='pickAll'){filesOf(t.dataset.id).forEach(function(f){if(t.checked)sel[f.id]=1;else delete sel[f.id]});render()}
+  else if(c==='polAllowed'){var p=S.policies.filter(function(x){return x.id===t.dataset.id})[0];p.allowed=t.value;if(t.value==='el')p.def='ElevenLabs';if(t.value==='local')p.def='Local';save();render()}
+  else if(c==='polDef'){S.policies.filter(function(x){return x.id===t.dataset.id})[0].def=t.value;save()}
+});
+document.addEventListener('input',function(ev){
+  var t=ev.target;
+  if(t.id==='hq'){HQ=t.value;document.getElementById('hb').innerHTML=homeRows()}
+  if(t.id==='cq'){CQ=t.value;document.getElementById('fb').innerHTML=fileRows(camp(route().id))}
+});
+document.addEventListener('dragover',function(ev){var d=ev.target.closest('#drop');if(d){ev.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',function(ev){var d=ev.target.closest('#drop');if(d)d.classList.remove('over')});
+document.addEventListener('drop',function(ev){var d=ev.target.closest('#drop');if(d){ev.preventDefault();addFiles(camp(route().id),ev.dataTransfer.files)}});
+var drag=null;
+function frac(ev){var w=document.getElementById('ew'),r=w.getBoundingClientRect();return Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))}
+document.addEventListener('pointerdown',function(ev){if(ev.target.closest('#ew')&&E){drag=frac(ev);ev.preventDefault()}});
+document.addEventListener('pointermove',function(ev){if(drag===null||!E)return;var x=frac(ev),a=Math.min(drag,x),b=Math.max(drag,x),cs=document.getElementById('cs');E.sel={a:Math.round(a*E.len),b:Math.round(b*E.len)};cs.style.display='block';cs.style.left=a*100+'%';cs.style.width=(b-a)*100+'%';document.getElementById('st').textContent='Selection '+fmt(E.sel.a)+' to '+fmt(E.sel.b)+'.'});
+document.addEventListener('pointerup',function(){if(drag===null)return;drag=null;if(E&&E.sel&&E.sel.b-E.sel.a<2)E.sel=null;render()});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape')closeModal()});
+window.addEventListener('hashchange',function(){P.pos=0;P.on=false;if(route().x!=='edit')E=null;CQ='';CF='all';render();window.scrollTo(0,0)});
+function busy(){var a=document.activeElement;return document.getElementById('ov')||drag!==null||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox')}
+setInterval(function(){
+  var ch=false,running=S.files.filter(function(f){return f.status==='processing'});
+  running.forEach(function(f){f.done++;ch=true;if(f.done>=f.chunks)finish(f)});
+  running=S.files.filter(function(f){return f.status==='processing'});
+  S.files.filter(function(f){return f.status==='queued'}).slice(0,Math.max(0,2-running.length)).forEach(function(f){f.status='processing';ch=true});
+  if(ch){save();if(!busy()&&route().x!=='edit')render()}
+},1200);
+setInterval(function(){
+  var r=route();if(!P.on||r.p!=='f'||r.x==='edit')return;var f=file(r.id);if(!f)return;
+  P.pos+=f.len/120;if(P.pos>=f.len){P.pos=0;P.on=false;render();return}
+  var ph=document.getElementById('ph'),pt=document.getElementById('pt');if(ph){ph.style.left=(P.pos/f.len*100)+'%';pt.textContent=fmt(P.pos)}
+},250);
+load();render();
+</script>
+</body>
+</html>
