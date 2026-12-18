@@ -1,36 +1,13 @@
-# Crysto API
+# Crysto
 
-FastAPI service, managed with `uv` (Python 3.13).
+Planning documents for Crysto, the call-audio cleaning service for Vericon. No code yet.
 
-## Setup
+## docs/
 
-```bash
-uv sync
-cp .env.example .env
-```
-
-## Run
-
-```bash
-uv run uvicorn app.main:app --reload
-```
-
-Docs at http://localhost:8000/docs, health check at `GET /health`.
-
-## Check
-
-```bash
-uv run ruff check . && uv run ruff format --check .
-uv run mypy app tests
-uv run pytest
-```
-
-## Layout
-
-```
-app/
-  main.py        # app factory, router registration
-  config.py      # pydantic-settings, reads .env
-  health/        # one folder per feature: router.py (+ schemas.py, service.py as needed)
-tests/
-```
+- `crysto-architecture.html` / `Crysto-architecture.pdf`: system architecture
+- `crysto-options-and-architecture.html` / `Crysto-options-and-architecture.pdf`: engine options and architecture
+- `Crysto-provider-test-plan.pdf`: Phase 0 engine test plan
+- `crysto-screen-mockups.html`: UI mockups
+- `Crysto_Project_Files/contracts.md`: shared DB, API, queue and env contracts (draft)
+- `Crysto_Project_Files/Crysto_Team_Implementation_Plan.docx`: team plan and ownership
+- `Crysto_Project_Files/Crysto_Day1_Database_and_API_Proposal.docx`: Day 1 DB/API proposal
